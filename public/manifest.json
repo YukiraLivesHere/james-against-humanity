@@ -1,0 +1,13 @@
+{
+  "name": "James Against Humanity",
+  "short_name": "JAH",
+  "description": "A Cards Against Humanity-style party game for James",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0d0d0d",
+  "theme_color": "#0d0d0d",
+  "orientation": "portrait-primary",
+  "icons": [],
+  "categories": ["games", "entertainment"],
+  "lang": "en"
+}
