@@ -58,12 +58,15 @@ export default function SubmissionPile({
         </p>
       )}
 
-      <div className="flex flex-wrap gap-4 justify-center">
+      {/* Mobile: single column stack. Desktop: wrap grid */}
+      <div className="flex flex-col gap-6 items-center sm:flex-row sm:flex-wrap sm:justify-center">
         <AnimatePresence>
           {submissions.map((sub, i) => {
             const isRevealed = revealedIds.includes(sub.id)
             const isWinner = sub.id === winnerSubmissionId
             const submitterName = getSubmitterName(sub.id, fullSubmissions, players)
+            const canReveal = isCzar && !isRevealed && phase === 'judging'
+            const canPick = isCzar && isRevealed && !winnerSubmissionId && phase === 'judging'
 
             return (
               <motion.div
@@ -71,7 +74,7 @@ export default function SubmissionPile({
                 initial={{ opacity: 0, y: 30 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: i * 0.08 }}
-                className="relative"
+                className="relative w-full max-w-[300px]"
               >
                 {/* Winner ribbon */}
                 {isWinner && (
@@ -84,7 +87,7 @@ export default function SubmissionPile({
                   </motion.div>
                 )}
 
-                {/* Submitter name (shown after judging) */}
+                {/* Submitter name (shown after judging complete) */}
                 {phase === 'complete' && submitterName && (
                   <div className="text-center text-white/50 text-xs mb-1">{submitterName}</div>
                 )}
@@ -94,14 +97,34 @@ export default function SubmissionPile({
                   isRevealed={isRevealed}
                   isWinner={isWinner}
                   isFocused={focusedId === sub.id}
-                  canReveal={isCzar && !isRevealed && phase === 'judging'}
-                  canPick={isCzar && isRevealed && !winnerSubmissionId && phase === 'judging'}
+                  canReveal={canReveal}
                   onReveal={() => {
                     setFocusedId(sub.id)
                     onReveal(sub.id)
                   }}
-                  onPick={() => onPickWinner(sub.id)}
                 />
+
+                {/* Pick button lives OUTSIDE the flip card — reliable touch target */}
+                {canPick && (
+                  <motion.button
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.35 }}
+                    onPointerDown={(e) => {
+                      e.stopPropagation()
+                      onPickWinner(sub.id)
+                    }}
+                    className="
+                      mt-3 w-full py-4 rounded-2xl
+                      bg-white text-black font-black text-base
+                      active:scale-95 transition-transform
+                      touch-manipulation select-none
+                      shadow-lg shadow-white/10
+                    "
+                  >
+                    Pick this one 👑
+                  </motion.button>
+                )}
               </motion.div>
             )
           })}
@@ -119,37 +142,37 @@ function FlipCard({
   isWinner,
   isFocused,
   canReveal,
-  canPick,
   onReveal,
-  onPick,
 }: {
   text: string
   isRevealed: boolean
   isWinner: boolean
   isFocused: boolean
   canReveal: boolean
-  canPick: boolean
   onReveal: () => void
-  onPick: () => void
 }) {
   return (
-    <div className="card-perspective">
-      <div className={`card-inner w-[200px] h-[280px] md:w-[240px] md:h-[330px] ${isRevealed ? 'flipped' : ''}`}>
-        {/* Face-down (back) */}
+    <div className="card-perspective w-full">
+      <div
+        className={`card-inner w-full h-[280px] sm:w-[240px] sm:h-[330px] ${isRevealed ? 'flipped' : ''}`}
+        style={{ margin: '0 auto' }}
+      >
+        {/* Face-down (back) — tap/click to reveal */}
         <div
           className={`
             card-face bg-[#1a1a1a] border border-white/10 rounded-2xl
             flex flex-col items-center justify-center gap-3
-            ${canReveal ? 'cursor-pointer hover:border-white/30' : ''}
+            touch-manipulation select-none
+            ${canReveal ? 'cursor-pointer active:scale-[0.97] transition-transform' : ''}
             ${isWinner ? 'border-yellow-400/50' : ''}
           `}
-          onClick={canReveal ? onReveal : undefined}
+          onPointerDown={canReveal ? onReveal : undefined}
         >
           <div className="game-watermark text-white/20 text-xs uppercase tracking-widest text-center px-4">
             James Against Humanity
           </div>
           {canReveal && (
-            <div className="text-white/40 text-xs">Tap to reveal</div>
+            <div className="text-white/50 text-sm font-semibold mt-2">Tap to reveal</div>
           )}
         </div>
 
@@ -160,14 +183,6 @@ function FlipCard({
             ${isWinner ? 'ring-4 ring-yellow-400 ring-offset-2 ring-offset-[#0d0d0d] rounded-2xl' : ''}
           `}>
             <WhiteCard text={text} />
-            {canPick && (
-              <button
-                onClick={onPick}
-                className="absolute bottom-3 left-1/2 -translate-x-1/2 bg-black text-white text-xs font-bold px-4 py-2 rounded-full border border-white/30 hover:bg-white hover:text-black transition-colors whitespace-nowrap"
-              >
-                Pick this one 👑
-              </button>
-            )}
           </div>
         </div>
       </div>

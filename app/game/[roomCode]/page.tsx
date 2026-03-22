@@ -21,7 +21,7 @@ import {
   isJamesSpecial,
   SUBMISSION_TIMEOUT_SECONDS,
 } from '@/lib/gameEngine'
-import type { Player, Round, Submission } from '@/lib/supabase'
+import type { Player, Round, Submission, Room } from '@/lib/supabase'
 
 export default function GamePage() {
   return (
@@ -252,7 +252,7 @@ function GameInner() {
         table: 'rooms',
         filter: `id=eq.${room.id}`,
       }, async (payload) => {
-        const updatedRoom = payload.new
+        const updatedRoom = payload.new as Room
         const prevRound = useGameStore.getState().room?.current_round
         setRoom(updatedRoom)
         if (updatedRoom.status === 'finished') {

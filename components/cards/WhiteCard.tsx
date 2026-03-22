@@ -29,16 +29,17 @@ export default function WhiteCard({
     <motion.div
       whileHover={selectable && !submitted ? { y: -6, scale: 1.02 } : {}}
       whileTap={selectable && !submitted ? { scale: 0.97 } : {}}
-      onClick={selectable && !submitted ? onClick : undefined}
+      onPointerDown={selectable && !submitted ? onClick : undefined}
       className={`
         relative bg-[#f9f8f4] rounded-2xl flex flex-col justify-between
         shadow-lg flex-shrink-0
         transition-shadow duration-150
+        touch-manipulation select-none
         ${isSmall
           ? 'w-[140px] h-[196px] p-3'
-          : 'w-[200px] h-[280px] md:w-[240px] md:h-[330px] p-5'
+          : 'w-full h-[200px] p-4 sm:w-[200px] sm:h-[280px] sm:p-5 md:w-[240px] md:h-[330px]'
         }
-        ${selectable && !submitted ? 'cursor-pointer' : ''}
+        ${selectable && !submitted ? 'cursor-pointer active:scale-[0.97]' : ''}
         ${selected
           ? 'ring-4 ring-white ring-offset-2 ring-offset-[#0d0d0d] shadow-[0_24px_48px_rgba(255,255,255,0.15)]'
           : 'shadow-[0_8px_24px_rgba(0,0,0,0.4)]'

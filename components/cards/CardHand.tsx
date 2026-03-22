@@ -50,14 +50,20 @@ export default function CardHand({
       <p className="text-white/40 text-xs uppercase tracking-widest text-center mb-3">
         Your Hand — tap to select
       </p>
-      <div className="flex gap-3 overflow-x-auto pb-4 px-4 snap-x snap-mandatory">
+
+      {/* Mobile: vertical stack (full-width cards, easy to tap) */}
+      {/* Desktop: horizontal scroll */}
+      <div className="
+        flex flex-col gap-3 px-4
+        sm:flex-row sm:overflow-x-auto sm:pb-4 sm:snap-x sm:snap-mandatory
+      ">
         {cards.map((card, i) => (
           <motion.div
             key={card + i}
             initial={{ opacity: 0, y: 40 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: i * 0.06, type: 'spring', stiffness: 300 }}
-            className="snap-start"
+            className="w-full sm:flex-shrink-0 sm:snap-start sm:w-auto"
           >
             <WhiteCard
               text={card}
