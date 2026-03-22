@@ -50,6 +50,16 @@ body {
 
 .card-face-back {
   transform: rotateY(180deg);
+  pointer-events: none;
+}
+
+/* When flipped: back face is active, front face is dead */
+.card-inner.flipped .card-face-back {
+  pointer-events: auto;
+}
+
+.card-inner.flipped .card-face:not(.card-face-back) {
+  pointer-events: none;
 }
 
 /* Scrollbar */

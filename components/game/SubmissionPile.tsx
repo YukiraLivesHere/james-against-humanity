@@ -110,7 +110,7 @@ export default function SubmissionPile({
                     initial={{ opacity: 0, y: 6 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.35 }}
-                    onPointerDown={(e) => {
+                    onClick={(e) => {
                       e.stopPropagation()
                       onPickWinner(sub.id)
                     }}
@@ -166,7 +166,7 @@ function FlipCard({
             ${canReveal ? 'cursor-pointer active:scale-[0.97] transition-transform' : ''}
             ${isWinner ? 'border-yellow-400/50' : ''}
           `}
-          onPointerDown={canReveal ? onReveal : undefined}
+          onClick={canReveal ? onReveal : undefined}
         >
           <div className="game-watermark text-white/20 text-xs uppercase tracking-widest text-center px-4">
             James Against Humanity

@@ -6,6 +6,8 @@ import WhiteCard from './WhiteCard'
 interface CardHandProps {
   cards: string[]
   selectedCard: string | null
+  selectedCards?: string[]
+  blanksNeeded?: number
   hasSubmitted: boolean
   isCzar: boolean
   onSelectCard: (card: string) => void
@@ -14,6 +16,8 @@ interface CardHandProps {
 export default function CardHand({
   cards,
   selectedCard,
+  selectedCards = [],
+  blanksNeeded = 1,
   hasSubmitted,
   isCzar,
   onSelectCard,
@@ -48,7 +52,9 @@ export default function CardHand({
   return (
     <div className="w-full">
       <p className="text-white/40 text-xs uppercase tracking-widest text-center mb-3">
-        Your Hand — tap to select
+        {blanksNeeded === 2
+          ? `Your Hand — pick 2 cards (${selectedCards.length}/2 selected)`
+          : 'Your Hand — tap to select'}
       </p>
 
       {/* Mobile: vertical stack (full-width cards, easy to tap) */}
@@ -67,7 +73,7 @@ export default function CardHand({
           >
             <WhiteCard
               text={card}
-              selected={selectedCard === card}
+              selected={blanksNeeded === 2 ? selectedCards.includes(card) : selectedCard === card}
               selectable
               onClick={() => onSelectCard(card)}
             />

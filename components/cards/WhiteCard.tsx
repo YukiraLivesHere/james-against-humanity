@@ -29,7 +29,7 @@ export default function WhiteCard({
     <motion.div
       whileHover={selectable && !submitted ? { y: -6, scale: 1.02 } : {}}
       whileTap={selectable && !submitted ? { scale: 0.97 } : {}}
-      onPointerDown={selectable && !submitted ? onClick : undefined}
+      onClick={selectable && !submitted ? onClick : undefined}
       className={`
         relative bg-[#f9f8f4] rounded-2xl flex flex-col justify-between
         shadow-lg flex-shrink-0

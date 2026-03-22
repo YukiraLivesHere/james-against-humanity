@@ -21,6 +21,7 @@ import {
   isJamesSpecial,
   SUBMISSION_TIMEOUT_SECONDS,
 } from '@/lib/gameEngine'
+import { countBlanks, DOUBLE_BLANK_SEPARATOR } from '@/lib/cards'
 import type { Player, Round, Submission, Room } from '@/lib/supabase'
 
 export default function GamePage() {
@@ -71,6 +72,7 @@ function GameInner() {
   const [judgingSubmissions, setJudgingSubmissions] = useState<JudgingSubmission[]>([])
   const [winnerSubmissionId, setWinnerSubmissionId] = useState<string | null>(null)
   const [showJamesSpecial, setShowJamesSpecial] = useState(false)
+  const [localSelectedCards, setLocalSelectedCards] = useState<string[]>([])
   const timerRef = useRef<NodeJS.Timeout | null>(null)
 
   // ─── Load initial state ────────────────────────────────────────────────────
@@ -274,13 +276,18 @@ function GameInner() {
 
   async function handleSubmitCard() {
     const state = useGameStore.getState()
-    if (!state.selectedCard || !state.playerId || !currentRound) return
+    if (!state.playerId || !currentRound) return
     if (state.hasSubmitted) return
 
-    submitCard()
+    const blanksNeeded = countBlanks(currentRound.black_card)
+    const cardsToSubmit = blanksNeeded === 2 ? localSelectedCards : (state.selectedCard ? [state.selectedCard] : [])
+    if (cardsToSubmit.length < blanksNeeded) return
 
-    const card = state.selectedCard
-    const special = isJamesSpecial(card)
+    submitCard()
+    setLocalSelectedCards([])
+
+    const card = cardsToSubmit.join(DOUBLE_BLANK_SEPARATOR)
+    const special = cardsToSubmit.some(isJamesSpecial)
 
     await supabase.from('submissions').insert({
       round_id: currentRound.id,
@@ -290,10 +297,10 @@ function GameInner() {
       is_james_special: special,
     })
 
-    // Remove card from hand
+    // Remove submitted cards from hand
     const me = state.myPlayer()
     if (me) {
-      const newHand = me.hand.filter((c) => c !== card)
+      const newHand = me.hand.filter((c) => !cardsToSubmit.includes(c))
       await supabase.from('players').update({ hand: newHand }).eq('id', me.id)
     }
   }
@@ -475,28 +482,50 @@ function GameInner() {
             </div>
 
             <div className="w-full">
-              <CardHand
-                cards={me?.hand ?? []}
-                selectedCard={selectedCard}
-                hasSubmitted={hasSubmitted}
-                isCzar={iCzar}
-                onSelectCard={(card) => selectCard(card)}
-              />
+              {(() => {
+                const blanksNeeded = countBlanks(currentRound.black_card)
+                const canSubmit = blanksNeeded === 2
+                  ? localSelectedCards.length === 2
+                  : !!selectedCard
+                return (
+                  <>
+                    <CardHand
+                      cards={me?.hand ?? []}
+                      selectedCard={selectedCard}
+                      selectedCards={blanksNeeded === 2 ? localSelectedCards : undefined}
+                      blanksNeeded={blanksNeeded}
+                      hasSubmitted={hasSubmitted}
+                      isCzar={iCzar}
+                      onSelectCard={(card) => {
+                        if (blanksNeeded === 2) {
+                          setLocalSelectedCards((prev) =>
+                            prev.includes(card)
+                              ? prev.filter((c) => c !== card)
+                              : prev.length < 2 ? [...prev, card] : prev
+                          )
+                        } else {
+                          selectCard(selectedCard === card ? null : card)
+                        }
+                      }}
+                    />
 
-              {!iCzar && !hasSubmitted && selectedCard && (
-                <motion.div
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className="flex justify-center mt-4"
-                >
-                  <button
-                    onClick={handleSubmitCard}
-                    className="bg-white text-black font-bold py-4 px-12 rounded-2xl text-base uppercase tracking-wider hover:bg-white/90 active:scale-95 transition-all"
-                  >
-                    Submit Card
-                  </button>
-                </motion.div>
-              )}
+                    {!iCzar && !hasSubmitted && canSubmit && (
+                      <motion.div
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        className="flex justify-center mt-4"
+                      >
+                        <button
+                          onClick={handleSubmitCard}
+                          className="bg-white text-black font-bold py-4 px-12 rounded-2xl text-base uppercase tracking-wider hover:bg-white/90 active:scale-95 transition-all"
+                        >
+                          Submit {blanksNeeded === 2 ? '2 Cards' : 'Card'}
+                        </button>
+                      </motion.div>
+                    )}
+                  </>
+                )
+              })()}
             </div>
           </>
         )}
