@@ -158,15 +158,17 @@ function FlipCard({
         style={{ margin: '0 auto' }}
       >
         {/* Face-down (back) — tap/click to reveal */}
-        <div
+        <button
+          disabled={!canReveal}
+          onClick={canReveal ? onReveal : undefined}
           className={`
             card-face bg-[#1a1a1a] border border-white/10 rounded-2xl
             flex flex-col items-center justify-center gap-3
-            touch-manipulation select-none
+            touch-manipulation select-none w-full
             ${canReveal ? 'cursor-pointer active:scale-[0.97] transition-transform' : ''}
             ${isWinner ? 'border-yellow-400/50' : ''}
           `}
-          onClick={canReveal ? onReveal : undefined}
+          style={{ WebkitTapHighlightColor: 'transparent' }}
         >
           <div className="game-watermark text-white/20 text-xs uppercase tracking-widest text-center px-4">
             James Against Humanity
@@ -174,7 +176,7 @@ function FlipCard({
           {canReveal && (
             <div className="text-white/50 text-sm font-semibold mt-2">Tap to reveal</div>
           )}
-        </div>
+        </button>
 
         {/* Face-up (front) */}
         <div className="card-face card-face-back">

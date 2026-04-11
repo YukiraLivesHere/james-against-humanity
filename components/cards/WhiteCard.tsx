@@ -26,10 +26,12 @@ export default function WhiteCard({
   const isSmall = size === 'small'
 
   return (
-    <motion.div
+    <motion.button
       whileHover={selectable && !submitted ? { y: -6, scale: 1.02 } : {}}
       whileTap={selectable && !submitted ? { scale: 0.97 } : {}}
       onClick={selectable && !submitted ? onClick : undefined}
+      disabled={!selectable || submitted}
+      style={{ WebkitTapHighlightColor: 'transparent', textAlign: 'left' }}
       className={`
         relative bg-[#f9f8f4] rounded-2xl flex flex-col justify-between
         shadow-lg flex-shrink-0
@@ -84,6 +86,6 @@ export default function WhiteCard({
           `}
         />
       </div>
-    </motion.div>
+    </motion.button>
   )
 }
