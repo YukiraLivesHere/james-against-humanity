@@ -151,7 +151,6 @@ export const WHITE_CARDS: string[] = [
   "Misplaced optimism",
   "Raw chaos energy",
   "Peak James behaviour",
-  "Whatever James would do",
 ]
 
 // Separator used when storing two white cards for a double-blank black card

@@ -102,9 +102,9 @@ function LobbyInner() {
           const newPlayer = payload.new as Player
           setLocalPlayers((prev) => {
             if (prev.find((p) => p.id === newPlayer.id)) return prev
-            toast(`${newPlayer.name} joined!`, 'info')
             return [...prev, newPlayer]
           })
+          toast(`${newPlayer.name} joined!`, 'info')
         }
         if (payload.eventType === 'UPDATE') {
           setLocalPlayers((prev) =>
@@ -113,10 +113,8 @@ function LobbyInner() {
         }
         if (payload.eventType === 'DELETE') {
           const removed = payload.old as Player
-          setLocalPlayers((prev) => {
-            toast(`${removed.name} left`, 'warning')
-            return prev.filter((p) => p.id !== removed.id)
-          })
+          setLocalPlayers((prev) => prev.filter((p) => p.id !== removed.id))
+          toast(`${removed.name} left`, 'warning')
         }
       })
       .on('postgres_changes', {
